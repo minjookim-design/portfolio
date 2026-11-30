@@ -68,12 +68,12 @@ function RcThemeGlyph({ dark }: { dark: boolean }) {
   )
 }
 
-export function ErdProjectTop({ visible, homeTo }: { visible: boolean; homeTo: string }) {
+export function ErdProjectTop({ visible }: { visible: boolean }) {
   const { isDark, toggleTheme } = usePageTheme()
 
   return (
     <header className={`rc-top${visible ? ' is-visible' : ''}`} aria-hidden={!visible}>
-      <Link to={homeTo} className="rc-brand" aria-label="Minjoo Kim" tabIndex={visible ? undefined : -1}>
+      <Link to="/" className="rc-brand" aria-label="Work" tabIndex={visible ? undefined : -1}>
         <RcBrandMark />
       </Link>
       <button

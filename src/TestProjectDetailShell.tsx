@@ -201,7 +201,7 @@ export function TestProjectDetailShell({
         </motion.div>
       ) : null}
 
-      {erdPopup ? <ErdProjectTop visible={railVisible} homeTo={backTo} /> : null}
+      {erdPopup ? <ErdProjectTop visible={railVisible} /> : null}
       {erdPopup ? <ErdProjectRail visible={railVisible} homeTo={backTo} /> : null}
 
       {erdPopup && !erdPopupNav && popupTitle && showPopupTitleBar ? (

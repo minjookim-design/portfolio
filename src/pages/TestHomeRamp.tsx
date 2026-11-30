@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { usePageTheme } from '../context/PageThemeContext'
 import type { ErdHomeOutletContext } from './testHome3/useErdHomePaths'
 import './testHomeRamp.css'
@@ -484,7 +484,6 @@ function shuffleItems<T>(items: readonly T[]): T[] {
 
 export function TestHomeRamp() {
   const { pathname } = useLocation()
-  const navigate = useNavigate()
   const pageRef = useRef<HTMLDivElement>(null)
   const isMore = isMorePath(pathname)
   const { isDark, toggleTheme } = usePageTheme()
@@ -517,10 +516,6 @@ export function TestHomeRamp() {
     pageRef.current?.scrollTo(0, 0)
   }, [pathname])
 
-  function goHome() {
-    navigate('/')
-  }
-
   function scrollWorkHomeToTop() {
     const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       ? 'auto'
@@ -539,12 +534,12 @@ export function TestHomeRamp() {
     <>
     <div ref={pageRef} className={`rc-page${isDark ? ' is-dark' : ''}`}>
       <header className="rc-top">
-        <button type="button" className="rc-brand" onClick={goHome} aria-label="Minjoo Kim">
+        <Link to="/" className="rc-brand" aria-label="Work" onClick={onWorkNavClick}>
           <span className="rc-brand-mark">
             <img src="/me/me1.png" alt="" className="rc-brand-img rc-brand-img--default" decoding="async" />
             <img src="/me/me2.png" alt="" aria-hidden className="rc-brand-img rc-brand-img--hover" decoding="async" />
           </span>
-        </button>
+        </Link>
         <button
           type="button"
           className="rc-theme"
