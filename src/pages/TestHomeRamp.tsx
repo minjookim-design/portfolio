@@ -616,7 +616,7 @@ export function TestHomeRamp() {
 
   useEffect(() => {
     document.title = isMore
-      ? 'Fun works | Minjoo Kim'
+      ? 'Fun Works | Minjoo Kim'
       : 'Minjoo Kim | Product Designer'
     document.documentElement.classList.add('ramp-test-home-active')
     return () => {
@@ -771,7 +771,7 @@ export function TestHomeRamp() {
             className={`rc-nav-btn${isMore ? ' is-active' : ''}`}
             aria-current={isMore ? 'page' : undefined}
           >
-            Fun works
+            Fun Works
           </Link>
           <a className="rc-nav-btn" href={RESUME_URL} target="_blank" rel="noreferrer">
             Resume
