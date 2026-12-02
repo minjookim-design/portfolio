@@ -586,7 +586,6 @@ export function TestHomeRamp() {
   const [heldWashId, setHeldWashId] = useState<string | null>(null)
   const [atmosphereFlow, setAtmosphereFlow] = useState<AtmosphereFlow>('ltr')
   const [flowById, setFlowById] = useState<Partial<Record<string, AtmosphereFlow>>>({})
-  const [liveWashIds, setLiveWashIds] = useState<readonly string[]>([])
   const washIdRef = useRef<string | null>(null)
   const [stageIn, setStageIn] = useState(true)
   const [autoHoverId, setAutoHoverId] = useState<string | null>(null)
@@ -604,16 +603,14 @@ export function TestHomeRamp() {
   }
 
   function showWash(id: string) {
-    setFlowById((prev) => {
-      if (prev[id]) return prev
-      const flow = randomAtmosphereFlow()
-      if (Object.keys(prev).length === 0) setAtmosphereFlow(flow)
-      return { ...prev, [id]: flow }
-    })
+    const flow = flowById[id] ?? randomAtmosphereFlow()
+    if (!flowById[id]) {
+      setFlowById((prev) => ({ ...prev, [id]: flow }))
+    }
+    setAtmosphereFlow(flow)
     const prevId = washIdRef.current
     if (prevId && prevId !== id) setHeldWashId(prevId)
     washIdRef.current = id
-    setLiveWashIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
     setAtmosphereId(id)
     setDimming(true)
   }
@@ -693,14 +690,6 @@ export function TestHomeRamp() {
       }
       return next
     })
-    setLiveWashIds((prev) => {
-      const merged = [...prev]
-      TOUR_IDS.forEach((id) => {
-        if (!merged.includes(id)) merged.push(id)
-      })
-      return merged
-    })
-
     const applyStep = () => {
       if (pauseTourRef.current) return
       const id = TOUR_IDS[tourStepRef.current % TOUR_IDS.length]
@@ -754,26 +743,22 @@ export function TestHomeRamp() {
     >
       <div className="rc-atmosphere" aria-hidden>
         {projects.map((item) => {
-          const light = item.atmosphere ?? item.image
-          const dark = item.atmosphereDark ?? item.image
-          if (!light && !dark) return null
+          const wash = (isDark ? item.atmosphereDark : item.atmosphere) ?? item.image
+          if (!wash) return null
+          const active = atmosphereId === item.id
+          const held = heldWashId === item.id
+          const rolling = active || held
           return (
             <div
               key={item.id}
-              className={`rc-atmosphere-track${atmosphereId === item.id ? ' is-on' : ''}${heldWashId === item.id ? ' is-held' : ''}${liveWashIds.includes(item.id) ? ' is-live' : ''}`}
+              className={`rc-atmosphere-track${active ? ' is-on' : ''}${held ? ' is-held' : ''}${rolling ? ' is-live' : ''}`}
               data-atmosphere={item.id}
               data-flow={flowById[item.id] ?? 'ltr'}
             >
               <div className="rc-atmosphere-roll">
                 <div className="rc-atmosphere-blur">
-                  <div className="rc-atmosphere-tile">
-                    {light ? <img src={light} alt="" className="is-light" decoding="async" /> : null}
-                    {dark ? <img src={dark} alt="" className="is-dark" decoding="async" /> : null}
-                  </div>
-                  <div className="rc-atmosphere-tile">
-                    {light ? <img src={light} alt="" className="is-light" decoding="async" /> : null}
-                    {dark ? <img src={dark} alt="" className="is-dark" decoding="async" /> : null}
-                  </div>
+                  <img src={wash} alt="" decoding="async" />
+                  <img src={wash} alt="" decoding="async" />
                 </div>
               </div>
             </div>
