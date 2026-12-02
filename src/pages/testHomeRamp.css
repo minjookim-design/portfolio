@@ -127,6 +127,11 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   width: 100%;
 }
 
+.rc-page.is-wash-enter .rc-atmosphere-track,
+.rc-page.is-wash-enter .rc-atmosphere::after {
+  transition: opacity 6.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .rc-atmosphere-roll {
   backface-visibility: hidden;
   height: 100%;
@@ -861,6 +866,10 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 
 .rc-work.is-dimming .rc-card:not(:hover):not(:focus-visible):not(.is-auto-hover) {
   opacity: 0.45;
+}
+
+.rc-page.is-wash-enter .rc-work.is-dimming .rc-card {
+  transition: opacity 0.28s ease-out;
 }
 
 .rc-card {

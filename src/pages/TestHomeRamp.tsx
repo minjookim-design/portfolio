@@ -262,8 +262,9 @@ const PROJECTS: readonly Project[] = [
 ] as const
 
 const TOUR_IDS = ['hovr', 'piik', 'jojo', 'ar'] as const
-const TOUR_START_DELAY_MS = 4020
+const TOUR_START_DELAY_MS = 2680
 const TOUR_DWELL_MS = 4800
+const TOUR_ENTER_MS = 6400
 
 const JAPAN_SCAN_GALLERY = [
   '/more-opt/japan/1.jpg',
@@ -594,6 +595,7 @@ export function TestHomeRamp() {
   const [autoHoverId, setAutoHoverId] = useState<string | null>(null)
   const [tourUi, setTourUi] = useState(false)
   const [tourPlaying, setTourPlaying] = useState(true)
+  const [washEnter, setWashEnter] = useState(false)
   const pauseTourRef = useRef(false)
   const tourStepRef = useRef(0)
 
@@ -636,20 +638,34 @@ export function TestHomeRamp() {
   }, [])
 
   useEffect(() => {
+    PROJECTS.forEach((item) => {
+      const src = atmosphereSrc(item, isDark)
+      if (!src) return
+      const img = new Image()
+      img.src = src
+    })
+  }, [isDark])
+
+  useEffect(() => {
     if (isMore) {
       setTourUi(false)
+      setWashEnter(false)
       setAutoHoverId(null)
       tourStepRef.current = 0
       return
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const show = window.setTimeout(() => setTourUi(true), TOUR_START_DELAY_MS)
+    const show = window.setTimeout(() => {
+      setWashEnter(true)
+      setTourUi(true)
+    }, TOUR_START_DELAY_MS)
     return () => window.clearTimeout(show)
   }, [isMore])
 
   useEffect(() => {
     if (isMore || !tourUi || !tourPlaying) {
       if (!tourPlaying || isMore) {
+        setWashEnter(false)
         setAutoHoverId(null)
         setAtmosphereId(null)
         setDimming(false)
@@ -668,9 +684,14 @@ export function TestHomeRamp() {
       setAutoHoverId(id)
     }
 
-    applyStep()
+    const first = window.setTimeout(applyStep, 80)
+    const settle = window.setTimeout(() => setWashEnter(false), TOUR_ENTER_MS)
     const interval = window.setInterval(applyStep, TOUR_DWELL_MS)
-    return () => window.clearInterval(interval)
+    return () => {
+      window.clearTimeout(first)
+      window.clearTimeout(settle)
+      window.clearInterval(interval)
+    }
   }, [isMore, tourUi, tourPlaying])
 
   useEffect(() => {
@@ -704,7 +725,7 @@ export function TestHomeRamp() {
     <>
     <div
       ref={pageRef}
-      className={`rc-page${isDark ? ' is-dark' : ''}${stageIn ? ' is-stage-in' : ''}`}
+      className={`rc-page${isDark ? ' is-dark' : ''}${stageIn ? ' is-stage-in' : ''}${washEnter ? ' is-wash-enter' : ''}`}
       data-flow={atmosphereId ? atmosphereFlow : undefined}
     >
       <div className="rc-atmosphere" aria-hidden>
