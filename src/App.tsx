@@ -68,10 +68,10 @@ function AppShell() {
       <div
         className={`theme-surface-transition relative w-full min-w-0 max-w-[100vw] ${
           isDocumentScrollHome
-            ? 'min-h-[100dvh] overflow-x-clip overflow-y-visible'
+            ? 'flex min-h-[100dvh] h-auto flex-col overflow-x-clip overflow-y-visible'
             : 'h-screen min-h-[100dvh] overflow-x-hidden overflow-y-hidden'
         } ${
-          isErdHome || isErdDeck || isRampTestHome
+          isErdHome || isErdDeck || isRampTestHome || isDocumentScrollHome
             ? 'bg-white'
             : 'bg-[var(--color-bg-base,#faf7f0)]'
         }`}

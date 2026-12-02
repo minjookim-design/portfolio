@@ -4,17 +4,34 @@
  * Colour, radius, focus, hover from ramp-ui-skills. Typeface: SUIT Variable.
  * Text greys from the skill fail 4.5:1 on white — primary ink is darkened for contrast.
  */
-html.ramp-test-home-active,
-html.ramp-test-home-active body {
-  height: auto;
-  min-height: 100%;
+html.ramp-test-home-active {
+  background: #ffffff;
+  height: auto !important;
+  max-height: none;
+  min-height: 100dvh !important;
   overflow-x: hidden;
   overflow-y: auto;
 }
 
+html.ramp-test-home-active body,
 html.ramp-test-home-active #root {
-  min-height: 100dvh;
-  overflow: visible;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  max-height: none;
+  min-height: 100dvh !important;
+  overflow: visible !important;
+}
+
+html.ramp-test-home-active #root {
+  flex: 1 0 auto;
+}
+
+html.ramp-test-home-active:has(.rc-page.is-dark),
+html.ramp-test-home-active:has(.rc-page.is-dark) body,
+html.ramp-test-home-active:has(.rc-page.is-dark) #root {
+  background: #1c1c1c;
 }
 
 html.ramp-test-home-active:has(.erd-project-popup-shell),
@@ -23,6 +40,8 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 }
 
 .rc-page {
+  display: flex;
+  flex-direction: column;
   --ramp-surface-base: #ffffff;
   --ramp-surface-raised: #ddf21a;
   --ramp-surface-overlay: #5a544c;
@@ -50,6 +69,8 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   font-optical-sizing: auto;
   font-size: 15px;
   font-weight: 500;
+  flex: 1 0 auto;
+  height: auto;
   isolation: isolate;
   letter-spacing: 0;
   line-height: 1.2;
@@ -85,6 +106,190 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 .rc-page :focus-visible {
   outline: 2px solid var(--ramp-accent);
   outline-offset: 2px;
+}
+
+.rc-atmosphere {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 0;
+}
+
+.rc-atmosphere-track {
+  height: 100%;
+  left: 0;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  top: 0;
+  transition: opacity 4.8s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+}
+
+.rc-atmosphere-roll {
+  backface-visibility: hidden;
+  height: 100%;
+  transform: translate3d(0, 0, 0);
+  width: 200%;
+}
+
+.rc-atmosphere-track[data-flow='ttb'] .rc-atmosphere-roll,
+.rc-atmosphere-track[data-flow='btt'] .rc-atmosphere-roll {
+  height: 200%;
+  width: 100%;
+}
+
+.rc-atmosphere-blur {
+  display: flex;
+  filter: blur(3.5rem) saturate(1.12);
+  flex-direction: row;
+  height: 100%;
+  width: 100%;
+}
+
+.rc-atmosphere-track[data-flow='ttb'] .rc-atmosphere-blur,
+.rc-atmosphere-track[data-flow='btt'] .rc-atmosphere-blur {
+  flex-direction: column;
+}
+
+.rc-atmosphere-blur img {
+  flex: 0 0 50%;
+  height: 100%;
+  object-fit: cover;
+  width: 50%;
+}
+
+.rc-atmosphere-track[data-flow='ttb'] .rc-atmosphere-blur img,
+.rc-atmosphere-track[data-flow='btt'] .rc-atmosphere-blur img {
+  height: 50%;
+  width: 100%;
+}
+
+.rc-atmosphere-track.is-on,
+.rc-page:has(.rc-card[data-atmosphere='hovr']:hover) .rc-atmosphere-track[data-atmosphere='hovr'],
+.rc-page:has(.rc-card[data-atmosphere='hovr']:focus-visible) .rc-atmosphere-track[data-atmosphere='hovr'],
+.rc-page:has(.rc-card[data-atmosphere='piik']:hover) .rc-atmosphere-track[data-atmosphere='piik'],
+.rc-page:has(.rc-card[data-atmosphere='piik']:focus-visible) .rc-atmosphere-track[data-atmosphere='piik'],
+.rc-page:has(.rc-card[data-atmosphere='jojo']:hover) .rc-atmosphere-track[data-atmosphere='jojo'],
+.rc-page:has(.rc-card[data-atmosphere='jojo']:focus-visible) .rc-atmosphere-track[data-atmosphere='jojo'],
+.rc-page:has(.rc-card[data-atmosphere='ar']:hover) .rc-atmosphere-track[data-atmosphere='ar'],
+.rc-page:has(.rc-card[data-atmosphere='ar']:focus-visible) .rc-atmosphere-track[data-atmosphere='ar'] {
+  opacity: 1;
+  z-index: 1;
+}
+
+.rc-atmosphere-track.is-live[data-flow='ltr'] .rc-atmosphere-roll {
+  animation: rc-atmosphere-roll-x 21.34s linear infinite;
+}
+
+.rc-atmosphere-track.is-live[data-flow='rtl'] .rc-atmosphere-roll {
+  animation: rc-atmosphere-roll-x-rev 21.34s linear infinite;
+}
+
+.rc-atmosphere-track.is-live[data-flow='ttb'] .rc-atmosphere-roll {
+  animation: rc-atmosphere-roll-y 21.34s linear infinite;
+}
+
+.rc-atmosphere-track.is-live[data-flow='btt'] .rc-atmosphere-roll {
+  animation: rc-atmosphere-roll-y-rev 21.34s linear infinite;
+}
+
+.rc-atmosphere::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.12) 25%,
+    transparent 50%,
+    rgb(255 255 255 / 0.12) 75%,
+    transparent 100%
+  );
+  content: '';
+  height: 100%;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 4.8s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 200%;
+}
+
+.rc-page[data-flow='ttb'] .rc-atmosphere::after,
+.rc-page[data-flow='btt'] .rc-atmosphere::after {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.12) 25%,
+    transparent 50%,
+    rgb(255 255 255 / 0.12) 75%,
+    transparent 100%
+  );
+  height: 200%;
+  width: 100%;
+}
+
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-atmosphere::after,
+.rc-page:has(.rc-card[data-atmosphere]:hover) .rc-atmosphere::after,
+.rc-page:has(.rc-card[data-atmosphere]:focus-visible) .rc-atmosphere::after {
+  opacity: 1;
+}
+
+.rc-page[data-flow='ltr']:has(.rc-atmosphere-track.is-on) .rc-atmosphere::after {
+  animation: rc-atmosphere-roll-x 21.34s linear infinite;
+}
+
+.rc-page[data-flow='rtl']:has(.rc-atmosphere-track.is-on) .rc-atmosphere::after {
+  animation: rc-atmosphere-roll-x-rev 21.34s linear infinite;
+}
+
+.rc-page[data-flow='ttb']:has(.rc-atmosphere-track.is-on) .rc-atmosphere::after {
+  animation: rc-atmosphere-roll-y 21.34s linear infinite;
+}
+
+.rc-page[data-flow='btt']:has(.rc-atmosphere-track.is-on) .rc-atmosphere::after {
+  animation: rc-atmosphere-roll-y-rev 21.34s linear infinite;
+}
+
+@keyframes rc-atmosphere-roll-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes rc-atmosphere-roll-x-rev {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes rc-atmosphere-roll-y {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes rc-atmosphere-roll-y-rev {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .rc-top {
@@ -131,7 +336,7 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   height: 2.4rem;
   object-fit: contain;
   object-position: left bottom;
-  transform: scale(1.32);
+  transform: scale(1.056);
   transform-origin: 0% 100%;
   transition: opacity 0.22s cubic-bezier(0.57, 0.06, 0.05, 0.95);
   width: auto;
@@ -163,15 +368,29 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   width: 28px;
 }
 
+.rc-tour {
+  bottom: 1.5rem;
+  position: fixed;
+  right: 1.5rem;
+  transform: translate3d(0, 0, 0);
+  z-index: 40;
+}
+
 .rc-shell {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 2rem;
+  min-height: 0;
   padding: 3rem 1.5rem 5rem;
+  position: relative;
+  width: 100%;
+  z-index: 1;
 }
 
 @media (min-width: 769px) {
   .rc-shell {
+    align-items: start;
     display: grid;
     gap: 2.5rem;
     grid-template-columns: 3.375rem minmax(0, 1fr);
@@ -185,6 +404,11 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
     max-width: 55.6875rem;
     width: 100%;
   }
+}
+
+.rc-main {
+  min-width: 0;
+  width: 100%;
 }
 
 .rc-rail {
@@ -201,7 +425,8 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
     gap: 0.75rem;
     left: max(1.5rem, env(safe-area-inset-left, 0px));
     position: fixed;
-    top: 10.4rem;
+    top: calc(4.65rem + 6.5rem);
+    transform: translate3d(0, 0, 0);
     width: max-content;
     z-index: 30;
   }
@@ -234,65 +459,73 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 .rc-nav-btn.is-active,
 .rc-page a.rc-nav-btn.is-active {
   background: transparent;
-  color: var(--ramp-ghost);
+  color: var(--ramp-text-primary);
   font-weight: 600;
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--ramp-ghost) 55%, transparent),
-    0 0 0.85rem color-mix(in srgb, var(--ramp-accent) 40%, transparent);
+  text-shadow: none;
 }
 
 .rc-nav-btn.is-active:hover,
 .rc-page a.rc-nav-btn.is-active:hover {
-  background: color-mix(in srgb, var(--ramp-accent) 18%, transparent);
-  color: var(--ramp-ghost);
+  background: var(--ramp-surface-raised);
+  color: var(--ramp-text-primary);
 }
 
 .rc-page.is-dark .rc-nav-btn.is-active,
 .rc-page.is-dark a.rc-nav-btn.is-active {
   background: transparent;
-  color: var(--ramp-accent);
-  text-shadow:
-    0 0 0.35rem color-mix(in srgb, var(--ramp-accent) 90%, transparent),
-    0 0 0.85rem color-mix(in srgb, var(--ramp-accent) 55%, transparent);
+  color: var(--ramp-text-primary);
+  text-shadow: none;
 }
 
 .rc-page.is-dark .rc-nav-btn.is-active:hover,
 .rc-page.is-dark a.rc-nav-btn.is-active:hover {
-  background: color-mix(in srgb, var(--ramp-accent) 18%, transparent);
-  color: var(--ramp-accent);
+  background: var(--ramp-surface-raised);
+  color: var(--ramp-text-primary);
 }
 
-.rc-main {
-  min-width: 0;
-  width: 100%;
+.rc-intro {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  justify-content: start;
+  margin: 0 0 3.5rem;
+  max-width: 100%;
+  width: max-content;
+}
+
+@media (max-width: 48rem) {
+  .rc-lede,
+  .rc-lede .rc-hero {
+    width: auto;
+  }
 }
 
 .rc-lede {
+  align-items: flex-start;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 14pt;
   margin: 0;
+  max-width: 100%;
+  min-width: 0;
+  width: max-content;
 }
 
 .rc-lede .rc-hero {
-  font-size: 32pt;
-  line-height: 0.988;
-  max-width: none;
+  font-size: 20pt;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  max-width: 100%;
+  text-wrap: pretty;
+  transform: none;
   white-space: normal;
+  width: max-content;
 }
 
 .rc-hero-line {
-  white-space: nowrap;
-}
-
-@media (max-width: 64rem) {
-  .rc-lede .rc-hero {
-    font-size: clamp(1.25rem, 4.2vw, 2rem);
-  }
-
-  .rc-hero-line {
-    white-space: normal;
-  }
+  white-space: normal;
 }
 
 .rc-touch {
@@ -353,17 +586,51 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 
 .rc-lede-meta {
   color: var(--ramp-text-muted);
-  font-size: 15px;
-  font-weight: 500;
+  font-size: calc(0.75rem * 0.96);
+  font-weight: 400;
+  letter-spacing: 0;
   line-height: 1.2;
-  margin: 0 0 2.5rem;
+  margin: 0;
+}
+
+.rc-lede-meta,
+.rc-prev-role,
+.rc-prev-meta,
+.rc-caption-slash,
+.rc-caption-tag,
+.rc-footer-email,
+.rc-nav-btn,
+.rc-page a.rc-nav-btn {
+  mix-blend-mode: multiply;
+}
+
+.rc-page.is-dark .rc-lede-meta,
+.rc-page.is-dark .rc-prev-role,
+.rc-page.is-dark .rc-prev-meta,
+.rc-page.is-dark .rc-caption-slash,
+.rc-page.is-dark .rc-caption-tag,
+.rc-page.is-dark .rc-footer-email,
+.rc-page.is-dark .rc-nav-btn,
+.rc-page.is-dark a.rc-nav-btn {
+  mix-blend-mode: screen;
+}
+
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-lede-meta,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-prev-role,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-prev-meta,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-caption-slash,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-caption-tag,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-footer-email,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-nav-btn,
+.rc-page:has(.rc-atmosphere-track.is-on) a.rc-nav-btn {
+  color: var(--ramp-text-primary);
 }
 
 .rc-hero {
   color: var(--ramp-text-primary);
   font-family: 'SUIT Variable', 'SUIT_Variable', sans-serif;
   font-size: 2.5rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 0.95;
   margin: 0;
@@ -383,7 +650,11 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 }
 
 .rc-bio {
-  margin: 2.5rem 0 3.5rem;
+  justify-self: start;
+  margin: 0;
+  min-width: 0;
+  width: max-content;
+  max-width: 100%;
 }
 
 .rc-kicker {
@@ -435,7 +706,6 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 .rc-prev-dot {
   background: var(--ramp-text-muted);
   border-radius: 50%;
-  box-shadow: 0 0 0 0.125rem var(--bg);
   display: block;
   height: 0.375rem;
   width: 0.375rem;
@@ -463,7 +733,7 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 
 .rc-prev-role {
   color: var(--ramp-text-primary);
-  font-size: 0.6875rem;
+  font-size: calc((0.6875rem - 1pt) * 0.96);
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1.2;
@@ -477,7 +747,7 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 
 .rc-prev-meta {
   color: var(--ramp-text-primary);
-  font-size: 0.625rem;
+  font-size: calc(0.625rem * 0.96);
   letter-spacing: 0.02em;
   line-height: 1.2;
   margin-left: calc(0.5rem + 20px);
@@ -528,6 +798,44 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   gap: 2rem;
 }
 
+@keyframes rc-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 56px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rc-page.is-stage-in {
+  isolation: auto;
+}
+
+.rc-page.is-stage-in .rc-intro,
+.rc-page.is-stage-in .rc-work {
+  backface-visibility: hidden;
+  contain: layout;
+}
+
+.rc-page.is-stage-in .rc-intro {
+  animation: rc-rise-in 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rc-page.is-stage-in .rc-work {
+  animation: rc-rise-in 3.2s cubic-bezier(0.22, 1, 0.36, 1) 1.4s both;
+}
+
+.rc-page.is-stage-in .rc-hero,
+.rc-page.is-stage-in .rc-lede-meta,
+.rc-page.is-stage-in .rc-prev-role,
+.rc-page.is-stage-in .rc-prev-meta,
+.rc-page.is-stage-in .rc-nav-btn,
+.rc-page.is-stage-in a.rc-nav-btn {
+  mix-blend-mode: normal;
+}
+
 .rc-work-masonry {
   align-items: start;
   display: grid;
@@ -551,7 +859,7 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   gap: 2rem;
 }
 
-.rc-work.is-dimming .rc-card:not(:hover):not(:focus-visible) {
+.rc-work.is-dimming .rc-card:not(:hover):not(:focus-visible):not(.is-auto-hover) {
   opacity: 0.45;
 }
 
@@ -624,7 +932,8 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 }
 
 .rc-card:hover .rc-thumb-veil,
-.rc-card:focus-visible .rc-thumb-veil {
+.rc-card:focus-visible .rc-thumb-veil,
+.rc-card.is-auto-hover .rc-thumb-veil {
   background: transparent;
 }
 
@@ -653,14 +962,28 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   margin: 0;
 }
 
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-prev::before,
+.rc-page:has(.rc-atmosphere-track.is-on) .rc-prev-dot:not(.is-current) {
+  background: var(--ramp-text-primary);
+}
+
 .rc-footer {
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 1.25rem;
   justify-content: flex-end;
-  margin-top: 5rem;
-  padding: 0 1.5rem 2.5rem;
+  margin-top: auto;
+  padding: 0 4rem 1.5rem 1.5rem;
+  position: relative;
   width: 100%;
+  z-index: 1;
+}
+
+@media (min-width: 769px) {
+  .rc-footer {
+    padding: 0 4.5rem 1.5rem 2.5rem;
+  }
 }
 
 .rc-footer-email {
@@ -829,13 +1152,27 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rc-page.is-stage-in .rc-intro,
+  .rc-page.is-stage-in .rc-work {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .rc-atmosphere-track,
+  .rc-atmosphere-roll,
+  .rc-atmosphere::after {
+    animation: none;
+    transition: none;
+  }
+
   .rc-brand-img,
   .rc-nav-btn,
   .rc-card,
   .rc-thumb-veil,
   .rc-touch-icon-inner,
   .rc-zoom-frame,
-  .rc-work.is-dimming .rc-card:not(:hover):not(:focus-visible) {
+  .rc-work.is-dimming .rc-card:not(:hover):not(:focus-visible):not(.is-auto-hover) {
     animation: none;
     opacity: 1;
     transform: none;

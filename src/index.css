@@ -522,12 +522,12 @@ body::after {
   background-size: 180px 180px;
   content: '';
   inset: 0;
-  opacity: 0.15;
+  opacity: 0.292;
   pointer-events: none;
   position: fixed;
   z-index: calc(var(--portfolio-popup-z, 100001) + 1);
 }
 
 html.dark body::after {
-  opacity: 0.1;
+  opacity: 0.11;
 }

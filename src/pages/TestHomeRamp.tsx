@@ -190,8 +190,15 @@ type Project = {
   embed?: string
   wide?: boolean
   gallery?: readonly string[]
+  atmosphere?: string
+  atmosphereDark?: string
   tint: string
   ratio: string
+}
+
+function atmosphereSrc(item: Project, dark: boolean) {
+  if (dark) return item.atmosphereDark ?? item.image
+  return item.atmosphere ?? item.image
 }
 
 const PROJECTS: readonly Project[] = [
@@ -204,6 +211,8 @@ const PROJECTS: readonly Project[] = [
     image: '/hovr/Thumbnail-dark-sq.jpg',
     video: '/hovr/hovr.mp4',
     videoDark: '/hovr/hovr-dark.mp4',
+    atmosphere: '/atmosphere/hovr-light.jpg',
+    atmosphereDark: '/atmosphere/hovr-dark.jpg',
     tint: '#EAF38080',
     ratio: '1 / 1',
   },
@@ -216,6 +225,8 @@ const PROJECTS: readonly Project[] = [
     image: '/piikai/Thumbnail-light-sq.png',
     video: '/piikai/piikai.mp4',
     videoDark: '/piikai/piikai-dark.mp4',
+    atmosphere: '/atmosphere/piik-light.jpg',
+    atmosphereDark: '/atmosphere/piik-dark.jpg',
     tint: '#EBF12350',
     ratio: '1440 / 1080',
   },
@@ -229,6 +240,8 @@ const PROJECTS: readonly Project[] = [
     image: '/jojo/Thumbnail-light.jpg',
     video: '/jojo/jojo.mp4',
     videoDark: '/jojo/jojo-dark.mp4',
+    atmosphere: '/atmosphere/jojo-light.jpg',
+    atmosphereDark: '/atmosphere/jojo-dark.jpg',
     tint: '#EBF12350',
     ratio: '2880 / 2160',
   },
@@ -241,10 +254,16 @@ const PROJECTS: readonly Project[] = [
     image: '/arfittingroom/Thumbnail-light-pink.jpg',
     video: '/arfittingroom/Thumbnail-light-sq.mp4',
     videoDark: '/arfittingroom/Thumbnail-dark-sq.mp4',
+    atmosphere: '/atmosphere/ar-light.jpg',
+    atmosphereDark: '/atmosphere/ar-dark.jpg',
     tint: '#DDF21A50',
     ratio: '1 / 1',
   },
 ] as const
+
+const TOUR_IDS = ['hovr', 'piik', 'jojo', 'ar'] as const
+const TOUR_START_DELAY_MS = 2000
+const TOUR_DWELL_MS = 4800
 
 const JAPAN_SCAN_GALLERY = [
   '/more-opt/japan/1.jpg',
@@ -459,6 +478,13 @@ const MORE_STILLS: readonly Project[] = [
   },
 ] as const
 
+const ATMOSPHERE_FLOWS = ['ltr', 'rtl', 'ttb', 'btt'] as const
+type AtmosphereFlow = (typeof ATMOSPHERE_FLOWS)[number]
+
+function randomAtmosphereFlow(): AtmosphereFlow {
+  return ATMOSPHERE_FLOWS[Math.floor(Math.random() * ATMOSPHERE_FLOWS.length)]!
+}
+
 const EXPERIENCE = [
   { role: 'UX/UI Designer', company: 'BMAD', period: '2025 – Present' },
   { role: 'AI/ML Software Designer', company: 'PM Accelerator', period: '2025' },
@@ -467,9 +493,49 @@ const EXPERIENCE = [
   { role: 'Multimedia Designer', company: 'Freelance', period: '2020 – 2023' },
 ] as const
 
+function HomeHero() {
+  return (
+    <section className="rc-intro" aria-label="About">
+      <div className="rc-lede">
+        <h1 className="rc-hero">
+          Minjoo Kim,
+          <br />
+          <span className="rc-hero-line">a product designer who designs</span>
+          <br />
+          <span className="rc-hero-line">
+            digital experiences with a <HumanTouchPhrase>human touch</HumanTouchPhrase>.
+          </span>
+        </h1>
+        <p className="rc-lede-meta">
+          0-to-1 • B2B SaaS • Design Systems & Motion • Spatial Design
+        </p>
+      </div>
+      <section className="rc-bio" aria-label="Experience">
+        <ul className="rc-prev">
+          {EXPERIENCE.map((job, index) => (
+            <li key={`${job.company}-${job.period}`}>
+              <span
+                className={`rc-prev-dot${index === 0 ? ' is-current' : ''}`}
+                aria-hidden
+              />
+              <span className={`rc-prev-role${index === 0 ? ' is-current' : ''}`}>
+                {job.role}
+              </span>
+              <span className="rc-prev-meta">
+                {job.company} · {job.period}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </section>
+  )
+}
+
 function markThumbLoaded(el: HTMLImageElement | null) {
   if (el?.complete && el.naturalWidth > 0) el.classList.add('is-loaded')
 }
+
 
 function shuffleItems<T>(items: readonly T[]): T[] {
   const next = [...items]
@@ -488,6 +554,29 @@ export function TestHomeRamp() {
   const isMore = isMorePath(pathname)
   const { isDark, toggleTheme } = usePageTheme()
   const [dimming, setDimming] = useState(false)
+  const [atmosphereId, setAtmosphereId] = useState<string | null>(null)
+  const [atmosphereFlow, setAtmosphereFlow] = useState<AtmosphereFlow>('ltr')
+  const [flowById, setFlowById] = useState<Partial<Record<string, AtmosphereFlow>>>({})
+  const [liveWashIds, setLiveWashIds] = useState<readonly string[]>([])
+  const [stageIn, setStageIn] = useState(true)
+  const [autoHoverId, setAutoHoverId] = useState<string | null>(null)
+  const [tourUi, setTourUi] = useState(false)
+  const [tourPlaying, setTourPlaying] = useState(true)
+  const pauseTourRef = useRef(false)
+  const tourStepRef = useRef(0)
+
+  function showWash(id: string) {
+    setFlowById((prev) => {
+      if (prev[id]) return prev
+      const flow = randomAtmosphereFlow()
+      if (Object.keys(prev).length === 0) setAtmosphereFlow(flow)
+      return { ...prev, [id]: flow }
+    })
+    setLiveWashIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+    setAtmosphereId(id)
+    setDimming(true)
+  }
+
   const projects = useMemo(() => {
     if (isMore) return shuffleItems(MORE_STILLS)
     return PROJECTS.map((item) => ({ ...item }))
@@ -495,7 +584,7 @@ export function TestHomeRamp() {
 
   useEffect(() => {
     document.title = isMore
-      ? 'More | Minjoo Kim'
+      ? 'Fun works | Minjoo Kim'
       : 'Minjoo Kim | Product Designer'
     document.documentElement.classList.add('ramp-test-home-active')
     return () => {
@@ -505,7 +594,56 @@ export function TestHomeRamp() {
   }, [isMore])
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setStageIn(false)
+      return
+    }
+    window.scrollTo(0, 0)
+    const timer = window.setTimeout(() => setStageIn(false), 4700)
+    return () => window.clearTimeout(timer)
+  }, [])
+
+  useEffect(() => {
+    if (isMore || stageIn) {
+      setTourUi(false)
+      setAutoHoverId(null)
+      tourStepRef.current = 0
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const show = window.setTimeout(() => setTourUi(true), TOUR_START_DELAY_MS)
+    return () => window.clearTimeout(show)
+  }, [isMore, stageIn])
+
+  useEffect(() => {
+    if (isMore || !tourUi || !tourPlaying) {
+      if (!tourPlaying || isMore) {
+        setAutoHoverId(null)
+        setAtmosphereId(null)
+        setDimming(false)
+      }
+      return
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    pauseTourRef.current = false
+
+    const applyStep = () => {
+      if (pauseTourRef.current) return
+      const id = TOUR_IDS[tourStepRef.current % TOUR_IDS.length]
+      tourStepRef.current += 1
+      showWash(id)
+      setAutoHoverId(id)
+    }
+
+    applyStep()
+    const interval = window.setInterval(applyStep, TOUR_DWELL_MS)
+    return () => window.clearInterval(interval)
+  }, [isMore, tourUi, tourPlaying])
+
+  useEffect(() => {
     setDimming(false)
+    setAtmosphereId(null)
     window.scrollTo(0, 0)
     pageRef.current?.scrollTo(0, 0)
   }, [isMore])
@@ -532,7 +670,31 @@ export function TestHomeRamp() {
 
   return (
     <>
-    <div ref={pageRef} className={`rc-page${isDark ? ' is-dark' : ''}`}>
+    <div
+      ref={pageRef}
+      className={`rc-page${isDark ? ' is-dark' : ''}${stageIn ? ' is-stage-in' : ''}`}
+      data-flow={atmosphereId ? atmosphereFlow : undefined}
+    >
+      <div className="rc-atmosphere" aria-hidden>
+        {projects.map((item) => {
+          const wash = atmosphereSrc(item, isDark)
+          return wash ? (
+            <div
+              key={item.id}
+              className={`rc-atmosphere-track${atmosphereId === item.id ? ' is-on' : ''}${liveWashIds.includes(item.id) ? ' is-live' : ''}`}
+              data-atmosphere={item.id}
+              data-flow={flowById[item.id] ?? 'ltr'}
+            >
+              <div className="rc-atmosphere-roll">
+                <div className="rc-atmosphere-blur">
+                  <img src={wash} alt="" />
+                  <img src={wash} alt="" />
+                </div>
+              </div>
+            </div>
+          ) : null
+        })}
+      </div>
       <header className="rc-top">
         <Link to="/" className="rc-brand" aria-label="Work" onClick={onWorkNavClick}>
           <span className="rc-brand-mark">
@@ -577,7 +739,7 @@ export function TestHomeRamp() {
             className={`rc-nav-btn${isMore ? ' is-active' : ''}`}
             aria-current={isMore ? 'page' : undefined}
           >
-            More
+            Fun works
           </Link>
           <a className="rc-nav-btn" href={RESUME_URL} target="_blank" rel="noreferrer">
             Resume
@@ -586,52 +748,27 @@ export function TestHomeRamp() {
             LinkedIn
           </a>
         </nav>
-
         <div className="rc-main">
           <main>
-            {!isMore ? (
-              <>
-                <div className="rc-lede">
-                  <h1 className="rc-hero">
-                    Minjoo Kim,
-                    <br />
-                    <span className="rc-hero-line">a product designer who designs</span>
-                    <br />
-                    <span className="rc-hero-line">
-                      digital experiences with a <HumanTouchPhrase>human touch</HumanTouchPhrase>.
-                    </span>
-                  </h1>
-                  <p className="rc-lede-meta">
-                    0-to-1 • B2B SaaS • Design Systems & Motion • Spatial Design
-                  </p>
-                </div>
-                <section className="rc-bio" aria-label="Experience">
-                  <ul className="rc-prev">
-                    {EXPERIENCE.map((job, index) => (
-                      <li key={`${job.company}-${job.period}`}>
-                        <span
-                          className={`rc-prev-dot${index === 0 ? ' is-current' : ''}`}
-                          aria-hidden
-                        />
-                        <span className={`rc-prev-role${index === 0 ? ' is-current' : ''}`}>
-                          {job.role}
-                        </span>
-                        <span className="rc-prev-meta">
-                          {job.company} · {job.period}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              </>
-            ) : null}
+            {!isMore ? <HomeHero /> : null}
             <WorkGrid
               items={projects}
               dark={isDark}
               zoom={isMore}
               dimming={dimming}
-              onEnter={() => setDimming(true)}
-              onLeave={() => setDimming(false)}
+              autoHoverId={autoHoverId}
+              onEnter={(_event, item) => {
+                pauseTourRef.current = true
+                setAutoHoverId(null)
+                showWash(item.id)
+              }}
+              onLeave={() => {
+                pauseTourRef.current = false
+                if (isMore || !tourPlaying) {
+                  setDimming(false)
+                  setAtmosphereId(null)
+                }
+              }}
             />
           </main>
         </div>
@@ -642,6 +779,25 @@ export function TestHomeRamp() {
           {EMAIL}
         </a>
       </footer>
+      {!isMore && tourUi ? (
+        <button
+          type="button"
+          className="rc-theme rc-tour"
+          aria-label={tourPlaying ? 'Pause auto background' : 'Play auto background'}
+          onClick={() => setTourPlaying((playing) => !playing)}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+            {tourPlaying ? (
+              <>
+                <rect x="4" y="3" width="3" height="10" rx="0.5" fill="currentColor" />
+                <rect x="9" y="3" width="3" height="10" rx="0.5" fill="currentColor" />
+              </>
+            ) : (
+              <path d="M5 3.2v9.6L13 8z" fill="currentColor" />
+            )}
+          </svg>
+        </button>
+      ) : null}
     </div>
     <Outlet context={{ erdBasePath: isMore ? '/more' : '/' } satisfies ErdHomeOutletContext} />
     </>
@@ -723,6 +879,7 @@ function WorkGrid({
   dark,
   zoom = false,
   dimming,
+  autoHoverId = null,
   onEnter,
   onLeave,
 }: {
@@ -730,6 +887,7 @@ function WorkGrid({
   dark: boolean
   zoom?: boolean
   dimming: boolean
+  autoHoverId?: string | null
   onEnter: (event: MouseEvent<HTMLElement>, item: Project) => void
   onLeave: () => void
 }) {
@@ -749,6 +907,14 @@ function WorkGrid({
   const reduceMotion = useRef(
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
+
+  useEffect(() => {
+    if (autoHoverId) {
+      pauseOtherVideos(autoHoverId)
+      return
+    }
+    playAllVideos()
+  }, [autoHoverId])
 
   useEffect(() => {
     if (!lightbox) return
@@ -868,7 +1034,7 @@ function WorkGrid({
       </>
     )
 
-    const className = `rc-card${wide ? ' is-wide' : ''}`
+    const className = `rc-card${wide ? ' is-wide' : ''}${autoHoverId === item.id ? ' is-auto-hover' : ''}`
 
     if (zoom) {
       return (
@@ -876,6 +1042,7 @@ function WorkGrid({
           key={item.id}
           type="button"
           className={className}
+          data-atmosphere={item.id}
           aria-label={`Zoom ${item.name}`}
           onClick={() => {
             const media = mediaFor(item, dark)
@@ -885,7 +1052,6 @@ function WorkGrid({
             pauseOtherVideos(item.id)
             onEnter(event, item)
           }}
-          onMouseLeave={onLeave}
         >
           {thumb}
         </button>
@@ -897,11 +1063,11 @@ function WorkGrid({
         key={item.id}
         to={item.href}
         className={className}
+        data-atmosphere={item.id}
         onMouseEnter={(event) => {
           pauseOtherVideos(item.id)
           onEnter(event, item)
         }}
-        onMouseLeave={onLeave}
       >
         {thumb}
       </Link>
@@ -911,7 +1077,10 @@ function WorkGrid({
   return (
     <div
       className={`rc-work${dimming ? ' is-dimming' : ''}`}
-      onMouseLeave={playAllVideos}
+      onMouseLeave={() => {
+        playAllVideos()
+        onLeave()
+      }}
     >
       {rows.map((row) => {
         if (row.kind === 'wide') return renderCard(row.item, true)

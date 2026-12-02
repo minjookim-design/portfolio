@@ -107,7 +107,7 @@ export function ErdProjectRail({ visible }: { visible: boolean; homeTo: string }
         className={`rc-nav-btn${moreActive ? ' is-active' : ''}`}
         aria-current={moreActive ? 'page' : undefined}
       >
-        More
+        Fun works
       </Link>
       <a className="rc-nav-btn" href={RESUME_URL} target="_blank" rel="noreferrer">
         Resume
