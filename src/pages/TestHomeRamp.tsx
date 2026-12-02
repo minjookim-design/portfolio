@@ -262,7 +262,7 @@ const PROJECTS: readonly Project[] = [
 ] as const
 
 const TOUR_IDS = ['hovr', 'piik', 'jojo', 'ar'] as const
-const TOUR_START_DELAY_MS = 2000
+const TOUR_START_DELAY_MS = 4020
 const TOUR_DWELL_MS = 4800
 
 const JAPAN_SCAN_GALLERY = [
@@ -636,7 +636,7 @@ export function TestHomeRamp() {
   }, [])
 
   useEffect(() => {
-    if (isMore || stageIn) {
+    if (isMore) {
       setTourUi(false)
       setAutoHoverId(null)
       tourStepRef.current = 0
@@ -645,7 +645,7 @@ export function TestHomeRamp() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const show = window.setTimeout(() => setTourUi(true), TOUR_START_DELAY_MS)
     return () => window.clearTimeout(show)
-  }, [isMore, stageIn])
+  }, [isMore])
 
   useEffect(() => {
     if (isMore || !tourUi || !tourPlaying) {
