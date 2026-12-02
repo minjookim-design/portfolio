@@ -25,3 +25,7 @@ dist-ssr
 .mcp.json
 .vercel
 .env*
+
+# Over GitHub's 100MB limit; keep locally for Fun works
+public/more-opt/Portfolio.mp4
+public/more-opt/blueprint-3d.mov
