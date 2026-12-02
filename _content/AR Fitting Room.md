@@ -54,7 +54,7 @@ This potential solution offers an AR fitting room service, allowing users to try
 
 Designing for a full-length mirror is fundamentally different from designing for a mobile phone or monitor. Treating design elements intended for smaller devices would result in an interface too large and awkward for practical use. To solve this, I stepped away from Figma and created a **real-size paper wireframe**. This physical prototyping was crucial for accurately measuring and testing ergonomic sizes for icons and buttons on a human scale.
 
-![Paper wireframe prototype](/arfittingroom/challenge.png)
+![Paper wireframe prototype](/arfittingroom/challenge.jpg)
 
 ### User Testing & Iterations
 

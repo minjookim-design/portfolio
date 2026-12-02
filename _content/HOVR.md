@@ -58,7 +58,7 @@ The fastest way to process a document is to let the system verify it first. **An
 ### Unpacking the Solution 03
 #### Frictionless Rejection & Feedback Loops
 Handling invalid documents efficiently is just as crucial as processing valid ones. An optimized rejection flow **eliminates tedious, repetitive drill-down interactions**, and minimizes support tickets.
-<video src="/hovr/Reject.mov" controls width="100%"></video>
+<video src="/hovr/Reject.mp4" controls width="100%"></video>
 * **Contextual Rejection:** If a mismatch is detected, staff can reject the document directly above the image viewer, without leaving the current screen.
 * **Automated SMS Triggers:** A rejection cannot be submitted without a reason. Staff must select from a predefined list or enter a custom note. This payload is instantly routed to the driver via SMS, providing precise instructions on how to correct their submission and avoid repeating the mistake.
 

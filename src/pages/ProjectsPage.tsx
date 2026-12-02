@@ -23,7 +23,7 @@ const PROJECTS: Array<{
     id: 'piikai',
     label: 'Piik AI',
     desc: '75% Support Ticket Drop through Behavioral Analysis',
-    media: { type: 'img', src: '/piikai/Thumbnail.gif' },
+    media: { type: 'img', src: '/piikai/Thumbnail-light.jpg' },
     to: '/projects/piik',
   },
   {

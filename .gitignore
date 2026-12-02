@@ -29,3 +29,5 @@ dist-ssr
 # Over GitHub's 100MB limit; keep locally for Fun works
 public/more-opt/Portfolio.mp4
 public/more-opt/blueprint-3d.mov
+# Local-only source masters (kept outside public deploy)
+_source-media/

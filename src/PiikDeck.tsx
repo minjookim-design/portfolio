@@ -233,8 +233,8 @@ function PhaseNav({
 /* ─── Slides ─────────────────────────────────────────────────────────────── */
 
 const PIIK_HERO_MEDIA = {
-  light: '/piikai/Thumbnail-light-sq.mp4',
-  dark: '/piikai/Thumbnail-dark-sq.mp4',
+  light: '/piikai/piikai.mp4',
+  dark: '/piikai/piikai-dark.mp4',
 } as const
 
 function Slide01Title() {

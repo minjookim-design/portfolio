@@ -196,11 +196,6 @@ type Project = {
   ratio: string
 }
 
-function atmosphereSrc(item: Project, dark: boolean) {
-  if (dark) return item.atmosphereDark ?? item.image
-  return item.atmosphere ?? item.image
-}
-
 const PROJECTS: readonly Project[] = [
   {
     id: 'hovr',
@@ -222,7 +217,7 @@ const PROJECTS: readonly Project[] = [
     tag: 'Start up • Founding member',
     href: '/piik-ai',
     summary: '75% support ticket drop through behavioral analysis of the creator editor.',
-    image: '/piikai/Thumbnail-light-sq.png',
+    image: '/piikai/Thumbnail-light-sq.jpg',
     video: '/piikai/piikai.mp4',
     videoDark: '/piikai/piikai-dark.mp4',
     atmosphere: '/atmosphere/piik-light.jpg',
@@ -371,7 +366,7 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'Graphic Design',
     href: '',
     summary: '',
-    image: '/more-opt/blueprint.png',
+    image: '/more-opt/blueprint.jpg',
     tint: '#EBF12350',
     ratio: '960 / 1600',
   },
@@ -588,9 +583,11 @@ export function TestHomeRamp() {
   const { isDark, toggleTheme } = usePageTheme()
   const [dimming, setDimming] = useState(false)
   const [atmosphereId, setAtmosphereId] = useState<string | null>(null)
+  const [heldWashId, setHeldWashId] = useState<string | null>(null)
   const [atmosphereFlow, setAtmosphereFlow] = useState<AtmosphereFlow>('ltr')
   const [flowById, setFlowById] = useState<Partial<Record<string, AtmosphereFlow>>>({})
   const [liveWashIds, setLiveWashIds] = useState<readonly string[]>([])
+  const washIdRef = useRef<string | null>(null)
   const [stageIn, setStageIn] = useState(true)
   const [autoHoverId, setAutoHoverId] = useState<string | null>(null)
   const [tourUi, setTourUi] = useState(false)
@@ -599,6 +596,13 @@ export function TestHomeRamp() {
   const pauseTourRef = useRef(false)
   const tourStepRef = useRef(0)
 
+  function clearWash() {
+    washIdRef.current = null
+    setHeldWashId(null)
+    setAtmosphereId(null)
+    setDimming(false)
+  }
+
   function showWash(id: string) {
     setFlowById((prev) => {
       if (prev[id]) return prev
@@ -606,6 +610,9 @@ export function TestHomeRamp() {
       if (Object.keys(prev).length === 0) setAtmosphereFlow(flow)
       return { ...prev, [id]: flow }
     })
+    const prevId = washIdRef.current
+    if (prevId && prevId !== id) setHeldWashId(prevId)
+    washIdRef.current = id
     setLiveWashIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
     setAtmosphereId(id)
     setDimming(true)
@@ -639,12 +646,13 @@ export function TestHomeRamp() {
 
   useEffect(() => {
     PROJECTS.forEach((item) => {
-      const src = atmosphereSrc(item, isDark)
-      if (!src) return
-      const img = new Image()
-      img.src = src
+      ;[item.atmosphere, item.atmosphereDark, item.image].forEach((src) => {
+        if (!src) return
+        const img = new Image()
+        img.src = src
+      })
     })
-  }, [isDark])
+  }, [])
 
   useEffect(() => {
     if (isMore) {
@@ -667,14 +675,31 @@ export function TestHomeRamp() {
       if (!tourPlaying || isMore) {
         setWashEnter(false)
         setAutoHoverId(null)
-        setAtmosphereId(null)
-        setDimming(false)
+        clearWash()
       }
       return
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     pauseTourRef.current = false
+
+    setFlowById((prev) => {
+      const next = { ...prev }
+      TOUR_IDS.forEach((id) => {
+        if (!next[id]) next[id] = randomAtmosphereFlow()
+      })
+      if (Object.keys(prev).length === 0) {
+        setAtmosphereFlow(next[TOUR_IDS[0]] ?? 'ltr')
+      }
+      return next
+    })
+    setLiveWashIds((prev) => {
+      const merged = [...prev]
+      TOUR_IDS.forEach((id) => {
+        if (!merged.includes(id)) merged.push(id)
+      })
+      return merged
+    })
 
     const applyStep = () => {
       if (pauseTourRef.current) return
@@ -695,8 +720,7 @@ export function TestHomeRamp() {
   }, [isMore, tourUi, tourPlaying])
 
   useEffect(() => {
-    setDimming(false)
-    setAtmosphereId(null)
+    clearWash()
     window.scrollTo(0, 0)
     pageRef.current?.scrollTo(0, 0)
   }, [isMore])
@@ -730,22 +754,30 @@ export function TestHomeRamp() {
     >
       <div className="rc-atmosphere" aria-hidden>
         {projects.map((item) => {
-          const wash = atmosphereSrc(item, isDark)
-          return wash ? (
+          const light = item.atmosphere ?? item.image
+          const dark = item.atmosphereDark ?? item.image
+          if (!light && !dark) return null
+          return (
             <div
               key={item.id}
-              className={`rc-atmosphere-track${atmosphereId === item.id ? ' is-on' : ''}${liveWashIds.includes(item.id) ? ' is-live' : ''}`}
+              className={`rc-atmosphere-track${atmosphereId === item.id ? ' is-on' : ''}${heldWashId === item.id ? ' is-held' : ''}${liveWashIds.includes(item.id) ? ' is-live' : ''}`}
               data-atmosphere={item.id}
               data-flow={flowById[item.id] ?? 'ltr'}
             >
               <div className="rc-atmosphere-roll">
                 <div className="rc-atmosphere-blur">
-                  <img src={wash} alt="" />
-                  <img src={wash} alt="" />
+                  <div className="rc-atmosphere-tile">
+                    {light ? <img src={light} alt="" className="is-light" decoding="async" /> : null}
+                    {dark ? <img src={dark} alt="" className="is-dark" decoding="async" /> : null}
+                  </div>
+                  <div className="rc-atmosphere-tile">
+                    {light ? <img src={light} alt="" className="is-light" decoding="async" /> : null}
+                    {dark ? <img src={dark} alt="" className="is-dark" decoding="async" /> : null}
+                  </div>
                 </div>
               </div>
             </div>
-          ) : null
+          )
         })}
       </div>
       <header className="rc-top">
@@ -818,8 +850,7 @@ export function TestHomeRamp() {
               onLeave={() => {
                 pauseTourRef.current = false
                 if (isMore || !tourPlaying) {
-                  setDimming(false)
-                  setAtmosphereId(null)
+                  clearWash()
                 }
               }}
             />

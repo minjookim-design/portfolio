@@ -1,4 +1,4 @@
-import arFittingChallengeImg from '../assets/arfittingroom/challenge.png'
+import arFittingChallengeImg from '../assets/arfittingroom/challenge.jpg'
 import arFittingUt1Img from '../assets/arfittingroom/ut1.png'
 import arFittingUt2Img from '../assets/arfittingroom/ut2.png'
 
@@ -99,19 +99,19 @@ export const AR_FITTING_SECTIONS = [
         heading: 'Pre-setting stage',
         body: 'Users can customize a screen position before they start experiencing AR Fitting Room.\n\nThe device offers options for preferred hand and height and users can choose them based on their various conditions.',
         media: '/arfittingroom/final3.png',
-        mediaBeside: { src: '/arfittingroom/setting.gif', gapPx: 10 },
+        mediaBeside: { src: '/arfittingroom/setting.mp4', gapPx: 10 },
       },
       {
         heading: "Let's do shopping",
         body: "It's basically a shopping device that feels like browsing a website or mobile app.\n\nJust like on a computer or phone, users can select clothes they want to try on, save items to a wishlist or bag, and even try them using the AR feature by tapping the AR menu on the navigation bar.\n\nAdditionally, users have the flexibility to reposition the navigation bar at any time while shopping by simply long-pressing it. While the menu bar can be preset to a lower position during the initial setup, users who prefer standing while shopping might set it higher. If they suddenly decide to sit down, they can easily readjust the menu bar to a lower position without going back to the settings page.",
         media: '/arfittingroom/final4.png',
-        mediaBeside: { src: '/arfittingroom/long%20press%20copy.gif', gapPx: 10 },
+        mediaBeside: { src: '/arfittingroom/long-press.mp4', gapPx: 10 },
       },
       {
         heading: 'Experience AR Fitting Room',
         body: 'Users can virtually try on clothes with the AR feature.\n\nA camera mounted on the mirror recognizes users and utilizes AR technology to display how the selected clothes look on them, directly in the reflection. Users can pose and check the fit of the clothes as if they were actually wearing them.\n\nAdditionally, just like in a video call, users can set virtual backgrounds or apply video filters to see how the outfit might look in different settings, giving them the impression of wearing the clothes while out and about.\n\nThe device also provides a feature to capture these moments as photos, allowing users to share them with friends and family. A timer option lets users step back from the mirror to strike the perfect pose before the photo is taken. Once the picture is captured, options to share image, video, information appear for easy sharing.',
         media: '/arfittingroom/final1.png',
-        mediaBeside: { src: '/arfittingroom/timer.gif', gapPx: 10 },
+        mediaBeside: { src: '/arfittingroom/timer.mp4', gapPx: 10 },
       },
     ],
   },

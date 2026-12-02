@@ -416,21 +416,21 @@ export function TestHome3ArFitting({
             'Pre-Setting Stage': (
               <ArCaseStudyMediaWithBeside
                 primarySrc="/arfittingroom/final3.png"
-                besideSrc="/arfittingroom/setting.gif"
+                besideSrc="/arfittingroom/setting.mp4"
                 gapPx={10}
               />
             ),
             "Let's Do Shopping": (
               <ArCaseStudyMediaWithBeside
                 primarySrc="/arfittingroom/final4.png"
-                besideSrc="/arfittingroom/long%20press%20copy.gif"
+                besideSrc="/arfittingroom/long-press.mp4"
                 gapPx={10}
               />
             ),
             'Experience AR Fitting Room': (
               <ArCaseStudyMediaWithBeside
                 primarySrc="/arfittingroom/final1.png"
-                besideSrc="/arfittingroom/timer.gif"
+                besideSrc="/arfittingroom/timer.mp4"
                 gapPx={10}
               />
             ),

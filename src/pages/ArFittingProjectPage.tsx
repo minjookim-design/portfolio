@@ -131,18 +131,34 @@ export function ArCaseStudyMediaWithBeside({
         className="flex w-fit max-w-[min(100%,50%)] shrink-0 items-center justify-center overflow-hidden rounded-none"
         style={leftHeightPx != null && leftHeightPx > 0 ? { height: leftHeightPx } : undefined}
       >
-        <OptimizedImage
-          src={besideSrc}
-          alt=""
-          className="block h-full w-auto max-h-full max-w-full cursor-zoom-in object-contain"
-          sizes={IMAGE_SIZES.caseStudyFull}
-          placeholder="blur"
-          onClick={() => onMediaClick?.(besideSrc)}
-          onLoad={() => {
-            const el = leftWrapRef.current
-            if (el) setLeftHeightPx(el.getBoundingClientRect().height)
-          }}
-        />
+        {besideSrc.toLowerCase().includes('.mp4') ? (
+          <video
+            src={besideSrc}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="block h-full w-auto max-h-full max-w-full cursor-zoom-in object-contain"
+            onClick={() => onMediaClick?.(besideSrc)}
+            onLoadedData={() => {
+              const el = leftWrapRef.current
+              if (el) setLeftHeightPx(el.getBoundingClientRect().height)
+            }}
+          />
+        ) : (
+          <OptimizedImage
+            src={besideSrc}
+            alt=""
+            className="block h-full w-auto max-h-full max-w-full cursor-zoom-in object-contain"
+            sizes={IMAGE_SIZES.caseStudyFull}
+            placeholder="blur"
+            onClick={() => onMediaClick?.(besideSrc)}
+            onLoad={() => {
+              const el = leftWrapRef.current
+              if (el) setLeftHeightPx(el.getBoundingClientRect().height)
+            }}
+          />
+        )}
       </div>
     </div>
   )

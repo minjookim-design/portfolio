@@ -145,8 +145,8 @@ function InsightBadge({ children }: { children: ReactNode }) {
 }
 
 const HOVR_HERO_MEDIA = {
-  light: '/hovr/Thumbnail-light-sq.mp4',
-  dark: '/hovr/Thumbnail-dark-sq.mp4',
+  light: '/hovr/hovr.mp4',
+  dark: '/hovr/hovr-dark.mp4',
 } as const
 
 function Slide01Title() {
