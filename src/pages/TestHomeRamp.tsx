@@ -359,10 +359,10 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'UX/UI',
     href: '',
     summary: '',
-    image: '/more-opt/Portfolio.mp4',
-    video: '/more-opt/Portfolio.mp4',
+    image: '/more-opt/portfolio-reel.mp4',
+    video: '/more-opt/portfolio-reel.mp4',
     tint: '#EBF12350',
-    ratio: '4096 / 2372',
+    ratio: '1280 / 742',
   },
   {
     id: 'fun-blueprint',
@@ -380,10 +380,10 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'AI Prototyping (3D)',
     href: '',
     summary: '',
-    image: '/more-opt/blueprint-3d.mov',
-    video: '/more-opt/blueprint-3d.mov',
+    image: '/more-opt/blueprint-3d.mp4',
+    video: '/more-opt/blueprint-3d.mp4',
     tint: '#EBF12350',
-    ratio: '2150 / 1926',
+    ratio: '1280 / 1146',
   },
   {
     id: 'fun-final-image',
@@ -1027,7 +1027,7 @@ function WorkGrid({
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               style={{ aspectRatio: item.ratio }}
               ref={(el) => {
                 if (!el) {
