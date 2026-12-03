@@ -2,7 +2,14 @@
  * Editorial homepage used at `/` and `/test-home-ramp`.
  * Nested project routes render through `Outlet`.
  */
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type MutableRefObject,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { usePageTheme } from '../context/PageThemeContext'
@@ -344,7 +351,7 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'UX/UI',
     href: '',
     summary: '',
-    image: '/fun/pt.mp4',
+    image: '/fun/pt-poster.jpg',
     video: '/fun/pt.mp4',
     tint: '#EBF12350',
     ratio: '3194 / 2160',
@@ -355,7 +362,7 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'UX/UI',
     href: '',
     summary: '',
-    image: '/more-opt/portfolio-reel.mp4',
+    image: '/more-opt/portfolio-reel-poster.jpg',
     video: '/more-opt/portfolio-reel.mp4',
     tint: '#EBF12350',
     ratio: '1280 / 742',
@@ -376,7 +383,7 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'AI Prototyping (3D)',
     href: '',
     summary: '',
-    image: '/more-opt/blueprint-3d.mp4',
+    image: '/more-opt/blueprint-3d-poster.jpg',
     video: '/more-opt/blueprint-3d.mp4',
     tint: '#EBF12350',
     ratio: '1280 / 1146',
@@ -499,7 +506,7 @@ const MORE_STILLS: readonly Project[] = [
     tag: 'UX/UI',
     href: 'https://www.desn.ca/2025',
     summary: '',
-    image: '',
+    image: '/more-opt/fun-thumbnail2.jpg',
     embed: 'https://www.desn.ca/2025',
     tint: '#EBF12350',
     ratio: '16 / 9',
@@ -562,6 +569,74 @@ function HomeHero() {
 
 function markThumbLoaded(el: HTMLImageElement | null) {
   if (el?.complete && el.naturalWidth > 0) el.classList.add('is-loaded')
+}
+
+function ThumbVideo({
+  id,
+  src,
+  poster,
+  ratio,
+  videos,
+  hoveredId,
+  visibleIds,
+}: {
+  id: string
+  src: string
+  poster?: string
+  ratio: string
+  videos: MutableRefObject<Map<string, HTMLVideoElement>>
+  hoveredId: MutableRefObject<string | null>
+  visibleIds: MutableRefObject<Set<string>>
+}) {
+  const ref = useRef<HTMLVideoElement>(null)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    const syncPlayback = () => {
+      const shouldPlay =
+        visibleIds.current.has(id) &&
+        (!hoveredId.current || hoveredId.current === id)
+      if (shouldPlay) {
+        void el.play().catch(() => undefined)
+      } else {
+        el.pause()
+      }
+    }
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const on = Boolean(entry?.isIntersecting && (entry.intersectionRatio ?? 0) >= 0.25)
+        if (on) visibleIds.current.add(id)
+        else visibleIds.current.delete(id)
+        syncPlayback()
+      },
+      { root: null, rootMargin: '100px 0px', threshold: [0, 0.25, 0.5] },
+    )
+    io.observe(el)
+    videos.current.set(id, el)
+    el.muted = true
+    return () => {
+      io.disconnect()
+      visibleIds.current.delete(id)
+      videos.current.delete(id)
+    }
+  }, [hoveredId, id, src, videos, visibleIds])
+
+  return (
+    <video
+      ref={ref}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      autoPlay
+      preload="metadata"
+      style={{ aspectRatio: ratio }}
+    />
+  )
 }
 
 
@@ -963,6 +1038,7 @@ function WorkGrid({
   const rows = groupWorkRows(items)
   const videos = useRef(new Map<string, HTMLVideoElement>())
   const hoveredId = useRef<string | null>(null)
+  const visibleIds = useRef(new Set<string>())
   const viewCursor = useRef<HTMLSpanElement>(null)
   const [viewOn, setViewOn] = useState(false)
   const [lightbox, setLightbox] = useState<{
@@ -982,7 +1058,7 @@ function WorkGrid({
       pauseOtherVideos(autoHoverId)
       return
     }
-    playAllVideos()
+    resumeVisibleVideos()
   }, [autoHoverId])
 
   useEffect(() => {
@@ -996,11 +1072,13 @@ function WorkGrid({
     const prevBody = body.style.overflow
     html.style.overflow = 'hidden'
     body.style.overflow = 'hidden'
+    videos.current.forEach((video) => video.pause())
     window.addEventListener('keydown', onKey)
     return () => {
       html.style.overflow = prevHtml
       body.style.overflow = prevBody
       window.removeEventListener('keydown', onKey)
+      resumeVisibleVideos()
     }
   }, [lightbox])
 
@@ -1021,10 +1099,14 @@ function WorkGrid({
     })
   }
 
-  function playAllVideos() {
+  function resumeVisibleVideos() {
     hoveredId.current = null
-    videos.current.forEach((video) => {
-      void video.play().catch(() => undefined)
+    videos.current.forEach((video, id) => {
+      if (visibleIds.current.has(id)) {
+        void video.play().catch(() => undefined)
+      } else {
+        video.pause()
+      }
     })
   }
 
@@ -1045,7 +1127,7 @@ function WorkGrid({
         >
           {item.embed ? (
             <div className="rc-thumb-embed" style={{ aspectRatio: item.ratio }}>
-              <iframe src={item.embed} title="" tabIndex={-1} />
+              <iframe src={item.embed} title="" tabIndex={-1} loading="lazy" />
             </div>
           ) : item.youtube ? (
             <div className="rc-thumb-yt" style={{ aspectRatio: item.ratio }}>
@@ -1054,33 +1136,20 @@ function WorkGrid({
                 title=""
                 allow="autoplay; encrypted-media"
                 tabIndex={-1}
+                loading="lazy"
               />
             </div>
           ) : item.video ? (
-            <video
-              key={dark && item.videoDark ? item.videoDark : item.video}
+            <ThumbVideo
+              id={item.id}
               src={dark && item.videoDark ? item.videoDark : item.video}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              style={{ aspectRatio: item.ratio }}
-              ref={(el) => {
-                if (!el) {
-                  videos.current.delete(item.id)
-                  return
-                }
-                videos.current.set(item.id, el)
-                el.muted = true
-                if (hoveredId.current && hoveredId.current !== item.id) {
-                  el.pause()
-                  return
-                }
-                void el.play().catch(() => undefined)
-              }}
+              poster={item.image && !item.image.endsWith('.mp4') ? item.image : undefined}
+              ratio={item.ratio}
+              videos={videos}
+              hoveredId={hoveredId}
+              visibleIds={visibleIds}
             />
-          ) : (
+          ) : item.image ? (
             <img
               src={item.image}
               alt=""
@@ -1090,6 +1159,8 @@ function WorkGrid({
               onLoad={(event) => event.currentTarget.classList.add('is-loaded')}
               ref={markThumbLoaded}
             />
+          ) : (
+            <div className="rc-thumb-fallback" style={{ aspectRatio: item.ratio }} aria-hidden />
           )}
           <span className="rc-thumb-veil" aria-hidden />
         </div>
@@ -1147,7 +1218,7 @@ function WorkGrid({
     <div
       className={`rc-work${dimming ? ' is-dimming' : ''}`}
       onMouseLeave={() => {
-        playAllVideos()
+        resumeVisibleVideos()
         onLeave()
       }}
     >
@@ -1212,7 +1283,15 @@ function WorkGrid({
                     allowFullScreen
                   />
                 ) : lightbox.video ? (
-                  <video src={lightbox.src} autoPlay muted loop playsInline />
+                  <video
+                    src={lightbox.src}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    controls
+                  />
                 ) : (
                   <img
                     src={lightbox.src}

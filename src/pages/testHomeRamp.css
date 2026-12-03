@@ -959,6 +959,15 @@ html.ramp-test-home-active:has(.erd-project-popup-shell) body {
   opacity: 1;
 }
 
+.rc-thumb-fallback {
+  background: color-mix(in srgb, var(--ramp-text-primary) 6%, transparent);
+  width: 100%;
+}
+
+.rc-thumb video {
+  background: color-mix(in srgb, var(--ramp-text-primary) 4%, transparent);
+}
+
 .rc-thumb-embed,
 .rc-thumb-yt {
   overflow: hidden;
