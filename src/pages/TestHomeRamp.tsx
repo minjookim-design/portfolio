@@ -18,25 +18,6 @@ import './testHomeRamp.css'
 
 const PIXEL_CELL = 45 / 16
 
-const HUMAN_PIXELS = [
-  '.....hhhhh......',
-  '....hhhhhhh.....',
-  '...hhssssshh....',
-  '...hXsXssXhh....',
-  '...hhssssshhss..',
-  '....hhssshhsss..',
-  '.....hwnwhsXsX..',
-  '....hwwwwwssss..',
-  '...hwwpppww.....',
-  '...wwpppppw.....',
-  '...wppppppw.....',
-  '....pppppp......',
-  '....pp..pp......',
-  '....pp..pp......',
-  '....XX..XX......',
-  '...XXX..XXX.....',
-] as const
-
 const BUBBLE_PIXELS = [
   '.XXXXXXXXXXXXXXXXXXXXXXX.',
   'XwwwwwwwwwwwwwwwwwwwwwwwX',
@@ -82,15 +63,6 @@ const ZOOM_BUBBLE_PIXELS = [
   '.......X.............',
 ] as const
 
-const HUMAN_FILL: Record<string, string> = {
-  X: '#0a0a0a',
-  h: '#1c1410',
-  n: '#5a4038',
-  s: '#f0c8a8',
-  w: '#f4f0e8',
-  p: '#c45c8a',
-}
-
 const BUBBLE_FILL: Record<string, string> = {
   X: '#0a0a0a',
   '#': '#0a0a0a',
@@ -123,56 +95,6 @@ function PixelSprite({
         }),
       )}
     </svg>
-  )
-}
-
-function HumanTouchPhrase({ children }: { children: string }) {
-  const [on, setOn] = useState(false)
-  const iconRef = useRef<HTMLSpanElement>(null)
-  const reduceMotion = useRef(
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-
-  function place(event: MouseEvent<HTMLSpanElement>) {
-    const node = iconRef.current
-    if (!node || reduceMotion.current) return
-    node.style.transform = `translate3d(${event.clientX - 36}px, ${event.clientY - 25}px, 0)`
-  }
-
-  function enter(event: MouseEvent<HTMLSpanElement>) {
-    place(event)
-    setOn(true)
-  }
-
-  function leave() {
-    setOn(false)
-  }
-
-  return (
-    <>
-      <span
-        className="rc-touch"
-        onMouseEnter={enter}
-        onMouseMove={place}
-        onMouseLeave={leave}
-      >
-        {children}
-      </span>
-      <span
-        ref={iconRef}
-        className={`rc-touch-icon${on ? ' is-on' : ''}${reduceMotion.current ? ' is-static' : ''}`}
-        aria-hidden
-      >
-        <span className="rc-touch-icon-inner">
-          <span className="rc-touch-cluster">
-            <span className="rc-touch-bubble">
-              <PixelSprite rows={BUBBLE_PIXELS} fills={BUBBLE_FILL} />
-            </span>
-            <PixelSprite rows={HUMAN_PIXELS} fills={HUMAN_FILL} />
-          </span>
-        </span>
-      </span>
-    </>
   )
 }
 
@@ -533,12 +455,12 @@ function HomeHero() {
     <section className="rc-intro" aria-label="About">
       <div className="rc-lede">
         <h1 className="rc-hero">
-          Minjoo Kim,
+          Minjoo Kim, a product designer,
           <br />
-          <span className="rc-hero-line">a product designer who designs</span>
+          <span className="rc-hero-line">a translator between visual aesthetics,</span>
           <br />
           <span className="rc-hero-line">
-            digital experiences with a <HumanTouchPhrase>human touch</HumanTouchPhrase>.
+            human experience, and technical execution.
           </span>
         </h1>
         <p className="rc-lede-meta">
