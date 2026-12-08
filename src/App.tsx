@@ -23,6 +23,8 @@ import { FooterEmail } from './components/FooterEmail'
 import { TestPiik } from './TestPiik'
 import { TestHome } from './TestHome'
 import { TestHomeRamp } from './pages/TestHomeRamp'
+import { Portfolio2024Page } from './pages/Portfolio2024Page'
+import { Portfolio2025Page } from './pages/Portfolio2025Page'
 import { Hovr } from './pages/Hovr'
 import { HovrDeck } from './HovrDeck'
 import { PiikDeck } from './PiikDeck'
@@ -45,6 +47,10 @@ function AppShell() {
   const isErdDeck = pathname === '/deck' || isStandaloneDeck
   const isRampTestHome =
     pathname === '/test-home-ramp' || pathname.startsWith('/test-home-ramp/')
+  const isPortfolio2024 =
+    pathname === '/portfolio2024' || pathname.startsWith('/portfolio2024/')
+  const isPortfolio2025 =
+    pathname === '/portfolio2025' || pathname.startsWith('/portfolio2025/')
   const isHomeShellRoute =
     pathname === '/' ||
     pathname === '' ||
@@ -55,7 +61,9 @@ function AppShell() {
     pathname === '/test-home-classic' ||
     pathname.startsWith('/test-home-classic/') ||
     isRampTestHome ||
-    isErdDeck
+    isErdDeck ||
+    isPortfolio2024 ||
+    isPortfolio2025
   const isDocumentScrollHome =
     pathname === '/' ||
     pathname === '' ||
@@ -71,15 +79,34 @@ function AppShell() {
             ? 'flex min-h-[100dvh] h-auto flex-col overflow-x-clip overflow-y-visible'
             : 'h-screen min-h-[100dvh] overflow-x-hidden overflow-y-hidden'
         } ${
-          isErdHome || isErdDeck || isRampTestHome || isDocumentScrollHome
-            ? 'bg-white'
-            : 'bg-[var(--color-bg-base,#faf7f0)]'
+          isPortfolio2024
+            ? 'bg-[#ff4802]'
+            : isErdHome || isErdDeck || isRampTestHome || isDocumentScrollHome
+              ? 'bg-white'
+              : 'bg-[var(--color-bg-base,#faf7f0)]'
         }`}
       >
-        {!isErdHome && !isErdDeck && !isRampTestHome && <MobileProjectBackButton />}
-        {!isStandaloneDeck && !isErdHome && !isErdDeck && !isRampTestHome && <ThemeToggle />}
+        {!isErdHome &&
+          !isErdDeck &&
+          !isRampTestHome &&
+          !isPortfolio2024 &&
+          !isPortfolio2025 && <MobileProjectBackButton />}
+        {!isStandaloneDeck &&
+          !isErdHome &&
+          !isErdDeck &&
+          !isRampTestHome &&
+          !isPortfolio2024 &&
+          !isPortfolio2025 && <ThemeToggle />}
         {!isHomeShellRoute && <FooterEmail variant="fixed" />}
         <Routes>
+          <Route path="portfolio2024" element={<Portfolio2024Page />} />
+          <Route path="portfolio2025" element={<Portfolio2025Page />}>
+            <Route
+              path="hovr"
+              element={<Hovr backTo="/portfolio2025" backLabel="Back to home" />}
+            />
+            <Route path="piik-ai" element={<TestPiik />} />
+          </Route>
           <Route path="/" element={<HomePage />}>
             <Route path="hovr" element={<TestHome3Hovr />} />
             <Route path="piik-ai" element={<TestHome3Piik />} />

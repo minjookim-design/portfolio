@@ -35,8 +35,14 @@ export function BlueprintModeOverlay() {
   const [on, setOn] = useState(readStoredOn)
   const isRampTestHome =
     pathname === '/test-home-ramp' || pathname.startsWith('/test-home-ramp/')
+  const isPortfolio2024 =
+    pathname === '/portfolio2024' || pathname.startsWith('/portfolio2024/')
   const hideChrome =
-    isDeckPathname(pathname) || isErdHomePathname(pathname) || isRampTestHome
+    isDeckPathname(pathname) ||
+    isErdHomePathname(pathname) ||
+    isRampTestHome ||
+    isPortfolio2024
+  // Keep SYSTEM GRID on /portfolio2025 — it's part of the blueprint grid experience.
 
   useEffect(() => {
     setOn(readStoredOn())

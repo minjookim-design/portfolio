@@ -1,0 +1,24 @@
+html.portfolio-2024-active,
+html.portfolio-2024-active body,
+html.portfolio-2024-active #root {
+  background: #ff4802;
+  height: 100% !important;
+  max-height: none;
+  min-height: 100dvh !important;
+  overflow: hidden !important;
+}
+
+.portfolio-2024 {
+  background: #ff4802;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.portfolio-2024__frame {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}

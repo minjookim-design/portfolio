@@ -1092,6 +1092,12 @@ function WorkGrid({
           data-atmosphere={item.id}
           aria-label={`Zoom ${item.name}`}
           onClick={() => {
+            // Open archive tabs first while still in the user-gesture (avoids popup block).
+            if (item.id === 'fun-pt') {
+              window.open('/portfolio2024', '_blank', 'noopener,noreferrer')
+            } else if (item.id === 'fun-portfolio-reel') {
+              window.open('/portfolio2025', '_blank', 'noopener,noreferrer')
+            }
             const media = mediaFor(item, dark)
             setLightbox({ ...media, name: item.name })
           }}

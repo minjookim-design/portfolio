@@ -13,8 +13,11 @@ const PHASE2_TRANSITION = {
 
 const EMAIL = 'minjoo.kim.kor@gmail.com'
 
-/** Prior Framer portfolio — linked from home inline footer and under-construction modal. */
-export const PORTFOLIO_2025_URL = 'https://frequent-quicker-863716.framer.app'
+/** Prior Framer portfolio source. */
+export const PORTFOLIO_2024_FRAMER_URL = 'https://frequent-quicker-863716.framer.app'
+
+/** Grid / blueprint portfolio (Experimental Portfolio Design 2). */
+export const PORTFOLIO_2025_URL = '/portfolio2025'
 
 /** Canonical copy — keep in sync with `DESIGN_SYSTEM.md` §5. */
 const FOOTER_ATTRIBUTION = 'Designed by me, Coded by Claude & Cursor'
