@@ -256,7 +256,7 @@ const MORE_STILLS: readonly Project[] = [
     id: 'fun-pt',
     name: 'Experimental Portfolio Design 1',
     tag: 'UX/UI',
-    href: '',
+    href: '/portfolio2024',
     summary: '',
     image: '/fun/pt-poster.jpg',
     video: '/fun/pt.mp4',
@@ -267,7 +267,7 @@ const MORE_STILLS: readonly Project[] = [
     id: 'fun-portfolio-reel',
     name: 'Experimental Portfolio Design 2',
     tag: 'UX/UI',
-    href: '',
+    href: '/portfolio2025',
     summary: '',
     image: '/more-opt/portfolio-reel-poster.jpg',
     video: '/more-opt/portfolio-reel.mp4',
@@ -1082,8 +1082,35 @@ function WorkGrid({
     )
 
     const className = `rc-card${wide ? ' is-wide' : ''}${autoHoverId === item.id ? ' is-auto-hover' : ''}`
+    const openArchiveTab =
+      item.id === 'fun-pt' || item.id === 'fun-portfolio-reel' ? item.href : null
 
     if (zoom) {
+      // Real <a target="_blank"> — window.open is often blocked as a popup.
+      if (openArchiveTab) {
+        return (
+          <a
+            key={item.id}
+            href={openArchiveTab}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={className}
+            data-atmosphere={item.id}
+            aria-label={`Zoom ${item.name} and open archive`}
+            onClick={() => {
+              const media = mediaFor(item, dark)
+              setLightbox({ ...media, name: item.name })
+            }}
+            onMouseEnter={(event) => {
+              pauseOtherVideos(item.id)
+              onEnter(event, item)
+            }}
+          >
+            {thumb}
+          </a>
+        )
+      }
+
       return (
         <button
           key={item.id}
@@ -1092,12 +1119,6 @@ function WorkGrid({
           data-atmosphere={item.id}
           aria-label={`Zoom ${item.name}`}
           onClick={() => {
-            // Open archive tabs first while still in the user-gesture (avoids popup block).
-            if (item.id === 'fun-pt') {
-              window.open('/portfolio2024', '_blank', 'noopener,noreferrer')
-            } else if (item.id === 'fun-portfolio-reel') {
-              window.open('/portfolio2025', '_blank', 'noopener,noreferrer')
-            }
             const media = mediaFor(item, dark)
             setLightbox({ ...media, name: item.name })
           }}
