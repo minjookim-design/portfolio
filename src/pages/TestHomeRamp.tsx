@@ -18,21 +18,6 @@ import './testHomeRamp.css'
 
 const PIXEL_CELL = 45 / 16
 
-const BUBBLE_PIXELS = [
-  '.XXXXXXXXXXXXXXXXXXXXXXX.',
-  'XwwwwwwwwwwwwwwwwwwwwwwwX',
-  'XwwwwwwwwwwwwwwwwwwwwwwwX',
-  'Xww###w###w#w#w###w#w#wwX',
-  'Xwww#ww#w#w#w#w#www#w#wwX',
-  'Xwww#ww#w#w#w#w#www###wwX',
-  'Xwww#ww#w#w#w#w#www#w#wwX',
-  'Xwww#ww###w###w###w#w#wwX',
-  'XwwwwwwwwwwwwwwwwwwwwwwwX',
-  '.XXXXXXwXXXXXXXXXXXXXXXX.',
-  '......XwX................',
-  '.......X.................',
-] as const
-
 const VIEW_BUBBLE_PIXELS = [
   '.XXXXXXXXXXXXXXXXXXX.',
   'XwwwwwwwwwwwwwwwwwwwX',
